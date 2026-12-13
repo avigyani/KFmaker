@@ -1,0 +1,7 @@
+# Kannada Font Maker
+> Create your own Kannada font free online. Draw 721 glyphs (16 vowels, 35 consonants, 525 ಕಾಗುಣಿತ, 15 vowel signs, 84 ಒತ್ತಕ್ಷರ, digits, punctuation) with finger or mouse, download TTF. No login, no sign-up, no limit. Runs in browser, drawings not uploaded.
+
+- Homepage / tool: https://avigyani.com/KFmaker/
+- FAQ: https://avigyani.com/KFmaker/faq.html
+- About: https://avigyani.com/KFmaker/about.html
+- More free tools: https://avigyani.com/Humanizer/
