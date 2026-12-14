@@ -122,6 +122,44 @@ a{color:#4f46e5}
 <div id="grid" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px;max-height:260px;overflow:auto"></div>
 <div class="row"><div><label>Current letter</label><div class="out" id="cur" style="font-size:40px;text-align:center">—</div></div>
 <div><label>Progress</label><div class="out" id="prog">0 / 0</div></div></div>
+
+<style>
+#kfTools{border:1px solid #e5e7eb;border-radius:14px;padding:10px;margin:10px 0;background:#f9fafb}
+#kfTools .trow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+#kfTools button{padding:10px 12px;border-radius:10px;border:2px solid #e5e7eb;background:#fff;font-weight:700;cursor:pointer;font-size:15px;min-height:44px}
+#kfTools button.on{border-color:#4f46e5;background:#eef2ff;color:#3730a3}
+#kfTools select{width:auto;max-width:160px;padding:9px;margin:0;font-size:15px}
+#kfTools input[type=range]{width:90px;margin:0}
+#kfTools .lab{font-size:12px;font-weight:800;color:#6b7280;text-transform:uppercase}
+#kfHint{font-size:14px;color:#374151;font-weight:600}
+#kfAngle{font-weight:800;color:#4f46e5;min-width:64px}
+@media(pointer:coarse){#kfTools button{padding:14px 14px;font-size:16px;min-height:52px}#kfTools select{padding:12px;font-size:16px}#kfTools input[type=range]{width:110px;height:36px}}
+@media(pointer:fine){#kfTools button{padding:7px 10px;font-size:14px;min-height:36px}#kfTools button:hover{border-color:#4f46e5}}
+</style>
+<div id="kfTools">
+<div class="trow">
+<button type="button" data-tool="pen" class="on" onclick="setTool('pen')">✏️ Free</button>
+<button type="button" data-tool="line" onclick="setTool('line')">📏 Line ಗೆರೆ</button>
+<button type="button" data-tool="corner" onclick="setTool('corner')">⌐ Corner</button>
+<button type="button" data-tool="curve" onclick="setTool('curve')">〰️ Curve</button>
+<button type="button" data-tool="erase" onclick="setTool('erase')">🧽 Erase</button>
+<button type="button" onclick="kfUndo()">↩ Undo</button>
+<button type="button" onclick="kfRedo()">↪ Redo</button>
+<button type="button" id="kfFinish" onclick="finishShape()" style="display:none;background:#16a34a;color:#fff;border-color:#16a34a">✓ Finish</button>
+<button type="button" id="kfCancel" onclick="cancelShape()" style="display:none">✕ Cancel</button>
+</div>
+<div class="trow">
+<span class="lab">Angle snap</span>
+<select id="kfSnap" onchange="redraw()"><option value="0">Off</option><option value="15">15°</option><option value="30" selected>30° (30/60/90)</option><option value="45">45° (45/90)</option><option value="90">90° ಮಾತ್ರ</option></select>
+<span id="kfAngle"></span>
+<span class="lab">Corner radius</span>
+<input type="range" id="kfRadius" min="0" max="80" value="0" oninput="document.getElementById('kfRadiusV').textContent=this.value;redraw()"><b id="kfRadiusV">0</b>
+<span class="lab">Brush</span>
+<input type="range" id="kfBrush" min="4" max="40" value="14" oninput="document.getElementById('kfBrushV').textContent=this.value"><b id="kfBrushV">14</b>
+<label style="text-transform:none;font-size:14px;color:#111"><input type="checkbox" id="kfGrid" checked onchange="redraw()" style="width:auto"> Grid</label>
+</div>
+<div id="kfHint">✏️ ಬೆರಳು / mouse ಇಂದ ಬರೆಯಿರಿ.</div>
+</div>
 <canvas id="pad" class="prev" width="600" height="600" style="touch-action:none;cursor:crosshair"></canvas><p style="font-weight:700;margin:10px 0 4px">ಹಂತ: 1) ಅಕ್ಷರ ಬರೆ ✍️ &nbsp; 2) <strong>Next ಒತ್ತು</strong> — ಮುಂದಿನ ಅಕ್ಷರ ಬರುತ್ತೆ &nbsp; 3) ಎಲ್ಲಾ ಆದಮೇಲೆ Download TTF</p>
 <button class="act sec" onclick="clearPad()">Clear</button>
 <button class="act" onclick="saveNext()" style="font-size:18px;padding:16px 30px">Save → Next ಒತ್ತು ▶</button>
@@ -184,25 +222,99 @@ function renderTabs(){var t=document.getElementById('tabs');t.innerHTML='';
  document.getElementById('gridLabel').textContent=curCat==='sign'?'ಚಿಹ್ನೆ ಮಾತ್ರ ಬರೆಯಿರಿ (◌ ಗುರುತು guide ಮಾತ್ರ) — draw only the sign part':'ಅಕ್ಷರ ಆಯ್ಕೆಮಾಡಿ — tap a letter to draw';
  document.getElementById('totalCount').textContent='ಒಟ್ಟು '+ALL.length+' ಅಕ್ಷರಗಳು — ಸ್ವರ '+VOWELS.length+' · ವ್ಯಂಜನ '+CONS.length+' · ಕಾಗುಣಿತ '+(CONS.length*SIGNS.length)+' · ಚಿಹ್ನೆ '+SIGNS.length+' · ಒತ್ತಕ್ಷರ '+OTTA.length+' · ಅಂಕಿ+ಚಿಹ್ನೆ '+(DIGITS.length+PUNCT.length);
 }
-function stash(){if(curKey&&strokes.length)glyphs[curKey]=strokes}
+var kfTool='pen',kfUndoStack=[],kfRedoStack=[],kfShape=null,kfPreview=null,kfDragStart=null;
+function cloneStrokes(a){return a.map(function(s){var n=s.map(function(p){return[p[0],p[1]]});n.w=s.w;return n})}
+function pushUndo(){kfUndoStack.push(cloneStrokes(strokes));if(kfUndoStack.length>60)kfUndoStack.shift();kfRedoStack=[]}
+function kfUndo(){if(!kfUndoStack.length)return;kfRedoStack.push(cloneStrokes(strokes));strokes=kfUndoStack.pop();kfShape=null;kfPreview=null;syncShapeBtns();redraw()}
+function kfRedo(){if(!kfRedoStack.length)return;kfUndoStack.push(cloneStrokes(strokes));strokes=kfRedoStack.pop();redraw()}
+function brushW(){return +document.getElementById('kfBrush').value}
+function setTool(t){kfTool=t;kfShape=null;kfPreview=null;
+ document.querySelectorAll('#kfTools [data-tool]').forEach(function(b){b.classList.toggle('on',b.dataset.tool===t)});
+ var hints={pen:'✏️ ಬೆರಳು / mouse ಇಂದ ಬರೆಯಿರಿ.',line:'📏 ಒತ್ತಿ ಎಳೆಯಿರಿ — straight ಗೆರೆ, angle snap ಆಗುತ್ತೆ.',corner:'⌐ ಒಂದೊಂದೇ point ಒತ್ತಿ — 90°/60°/45° corner. Radius = ದುಂಡು corner, 0 = sharp. ಕೊನೆಗೆ ✓ Finish.',curve:'〰️ 3 point ಒತ್ತಿ: ಶುರು → ಬಾಗು (control) → ಕೊನೆ.',erase:'🧽 ಅಳಿಸಬೇಕಾದ ಗೆರೆಯ ಮೇಲೆ ಒತ್ತಿ.'};
+ document.getElementById('kfHint').textContent=hints[t];syncShapeBtns();redraw()}
+function syncShapeBtns(){var on=!!kfShape;document.getElementById('kfFinish').style.display=on?'':'none';document.getElementById('kfCancel').style.display=on?'':'none'}
+function snapPt(a,b){var step=+document.getElementById('kfSnap').value;
+ var dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+ if(!step||len<1)return b;
+ var ang=Math.atan2(dy,dx),snap=Math.round(ang/(step*Math.PI/180))*(step*Math.PI/180);
+ return[a[0]+len*Math.cos(snap),a[1]+len*Math.sin(snap)]}
+function angleOf(a,b){var d=Math.atan2(-(b[1]-a[1]),b[0]-a[0])*180/Math.PI;if(d<0)d+=360;return Math.round(d)}
+function fillet(pts,r){if(r<=0||pts.length<3)return pts;var out=[pts[0]];
+ for(var i=1;i<pts.length-1;i++){var p=pts[i],a=pts[i-1],b=pts[i+1];
+  var v1=[a[0]-p[0],a[1]-p[1]],v2=[b[0]-p[0],b[1]-p[1]];
+  var l1=Math.hypot(v1[0],v1[1]),l2=Math.hypot(v2[0],v2[1]);if(!l1||!l2){out.push(p);continue}
+  var d=Math.min(r,l1/2,l2/2);
+  var t1=[p[0]+v1[0]/l1*d,p[1]+v1[1]/l1*d],t2=[p[0]+v2[0]/l2*d,p[1]+v2[1]/l2*d];
+  out.push(t1);
+  for(var k=1;k<8;k++){var t=k/8,mt=1-t;
+   out.push([mt*mt*t1[0]+2*mt*t*p[0]+t*t*t2[0],mt*mt*t1[1]+2*mt*t*p[1]+t*t*t2[1]])}
+  out.push(t2)}
+ out.push(pts[pts.length-1]);return out}
+function bezier(a,c,b){var pts=[];for(var k=0;k<=24;k++){var t=k/24,mt=1-t;
+ pts.push([mt*mt*a[0]+2*mt*t*c[0]+t*t*b[0],mt*mt*a[1]+2*mt*t*c[1]+t*t*b[1]])}return pts}
+function finishShape(){if(!kfShape)return;
+ var pts=kfShape.pts;
+ if(kfTool==='corner'&&pts.length>=2){pushUndo();var s=fillet(pts,+document.getElementById('kfRadius').value);s.w=brushW();strokes.push(s)}
+ kfShape=null;kfPreview=null;syncShapeBtns();redraw()}
+function cancelShape(){kfShape=null;kfPreview=null;syncShapeBtns();redraw()}
+function stash(){if(curKey&&strokes.length)glyphs[curKey]=cloneStrokes(strokes)}
 function show(){renderTabs();
  document.getElementById('cur').textContent=curCat==='sign'?'◌'+curKey:curKey;
  document.getElementById('prog').textContent=Object.keys(glyphs).length+' / '+ALL.length+' letters saved';
- strokes=(glyphs[curKey]||[]).map(function(s){return s.slice()});redraw()}
+ strokes=cloneStrokes(glyphs[curKey]||[]);kfUndoStack=[];kfRedoStack=[];kfShape=null;kfPreview=null;syncShapeBtns();redraw()}
+function drawStroke(x,s,color){x.strokeStyle=color;x.lineWidth=s.w||14;x.lineCap='round';x.lineJoin='round';
+ x.beginPath();s.forEach(function(p,i){i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});
+ if(s.length===1)x.lineTo(s[0][0]+0.1,s[0][1]);x.stroke()}
 function redraw(){var c=document.getElementById('pad'),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,600);
+ if(document.getElementById('kfGrid')&&document.getElementById('kfGrid').checked){
+  x.strokeStyle='#eef2f7';x.lineWidth=1;
+  for(var g=50;g<600;g+=50){x.beginPath();x.moveTo(g,0);x.lineTo(g,600);x.stroke();x.beginPath();x.moveTo(0,g);x.lineTo(600,g);x.stroke()}
+  x.strokeStyle='#c7d2fe';x.beginPath();x.moveTo(300,0);x.lineTo(300,600);x.stroke();x.beginPath();x.moveTo(0,300);x.lineTo(600,300);x.stroke()}
  x.strokeStyle='#e5e7eb';x.lineWidth=1;[150,450].forEach(function(y){x.beginPath();x.moveTo(0,y);x.lineTo(600,y);x.stroke()});
  x.fillStyle='rgba(79,70,229,0.10)';x.font='360px sans-serif';x.textAlign='center';
  x.fillText(curCat==='sign'?'◌'+curKey:curKey,300,450);
- x.strokeStyle='#111';x.lineWidth=14;x.lineCap='round';x.lineJoin='round';
- strokes.forEach(function(s){x.beginPath();s.forEach(function(p,i){i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.stroke()})}
+ strokes.forEach(function(s){drawStroke(x,s,'#111')});
+ if(kfPreview)drawStroke(x,kfPreview,'#4f46e5');
+ if(kfShape){x.fillStyle='#dc2626';kfShape.pts.forEach(function(p){x.beginPath();x.arc(p[0],p[1],7,0,7);x.fill()})}}
 function pos(e){var r=document.getElementById('pad').getBoundingClientRect();var t=e.touches?e.touches[0]:e;
  return[(t.clientX-r.left)*600/r.width,(t.clientY-r.top)*600/r.height]}
 var pad=document.getElementById('pad');
-pad.addEventListener('pointerdown',function(e){e.preventDefault();curStroke=[pos(e)];strokes.push(curStroke);redraw()});
-pad.addEventListener('pointermove',function(e){if(curStroke){curStroke.push(pos(e));redraw()}});
-pad.addEventListener('pointerup',function(){curStroke=null});
-pad.addEventListener('pointercancel',function(){curStroke=null});
-function clearPad(){strokes=[];delete glyphs[curKey];show()}
+pad.addEventListener('pointerdown',function(e){e.preventDefault();pad.setPointerCapture&&e.pointerId!==undefined&&pad.setPointerCapture(e.pointerId);
+ var p=pos(e);
+ if(kfTool==='pen'){pushUndo();curStroke=[p];curStroke.w=brushW();strokes.push(curStroke);redraw()}
+ else if(kfTool==='line'){kfDragStart=p;kfPreview=[p,p];kfPreview.w=brushW();redraw()}
+ else if(kfTool==='corner'){if(!kfShape)kfShape={pts:[p]};else kfShape.pts.push(snapPt(kfShape.pts[kfShape.pts.length-1],p));syncShapeBtns();
+  kfPreview=fillet(kfShape.pts,+document.getElementById('kfRadius').value);kfPreview.w=brushW();redraw()}
+ else if(kfTool==='curve'){if(!kfShape)kfShape={pts:[p]};else kfShape.pts.push(p);syncShapeBtns();
+  if(kfShape.pts.length===3){pushUndo();var s=bezier(kfShape.pts[0],kfShape.pts[1],kfShape.pts[2]);s.w=brushW();strokes.push(s);kfShape=null;kfPreview=null;syncShapeBtns()}
+  else if(kfShape.pts.length===2){kfPreview=bezier(kfShape.pts[0],kfShape.pts[1],kfShape.pts[1]);kfPreview.w=brushW()}
+  redraw()}
+ else if(kfTool==='erase'){var best=-1,bd=40;
+  strokes.forEach(function(s,i){s.forEach(function(q){var d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best=i}})});
+  if(best>=0){pushUndo();strokes.splice(best,1);redraw()}}});
+pad.addEventListener('pointermove',function(e){var p=pos(e);
+ if(kfTool==='pen'&&curStroke){curStroke.push(p);redraw()}
+ else if(kfTool==='line'&&kfDragStart){var q=snapPt(kfDragStart,p);kfPreview=[kfDragStart,q];kfPreview.w=brushW();
+  document.getElementById('kfAngle').textContent=angleOf(kfDragStart,q)+'°';redraw()}
+ else if(kfTool==='corner'&&kfShape&&kfShape.pts.length){var q2=snapPt(kfShape.pts[kfShape.pts.length-1],p);
+  document.getElementById('kfAngle').textContent=angleOf(kfShape.pts[kfShape.pts.length-1],q2)+'°';
+  kfPreview=fillet(kfShape.pts.concat([q2]),+document.getElementById('kfRadius').value);kfPreview.w=brushW();redraw()}
+ else if(kfTool==='curve'&&kfShape&&kfShape.pts.length===2){kfPreview=bezier(kfShape.pts[0],kfShape.pts[1],p);kfPreview.w=brushW();redraw()}});
+function endPointer(e){if(kfTool==='pen')curStroke=null;
+ else if(kfTool==='line'&&kfDragStart){var q=snapPt(kfDragStart,pos(e));
+  if(Math.hypot(q[0]-kfDragStart[0],q[1]-kfDragStart[1])>4){pushUndo();var s=[kfDragStart,q];s.w=brushW();strokes.push(s)}
+  kfDragStart=null;kfPreview=null;redraw()}}
+pad.addEventListener('pointerup',endPointer);
+pad.addEventListener('pointercancel',function(){curStroke=null;kfDragStart=null;kfPreview=null;redraw()});
+pad.addEventListener('dblclick',function(){if(kfTool==='corner')finishShape()});
+document.addEventListener('keydown',function(e){if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?kfRedo():kfUndo()}
+ else if(e.key==='Enter'&&kfTool==='corner')finishShape();
+ else if(e.key==='Escape')cancelShape();
+ else if(e.key.toLowerCase()==='p')setTool('pen');
+ else if(e.key.toLowerCase()==='l')setTool('line');
+ else if(e.key.toLowerCase()==='c')setTool('corner')});
+function clearPad(){pushUndo();strokes=[];delete glyphs[curKey];redraw();renderTabs()}
 function moveStep(d){stash();var i=ALL.indexOf(curKey);i=Math.min(ALL.length-1,Math.max(0,i+d));curKey=ALL[i];
  for(var k=0;k<CATS.length;k++){if(CATS[k].list.indexOf(curKey)>=0){curCat=CATS[k].id;break}}
  if(curCat==='kagu'){for(var j=0;j<CONS.length;j++){if(curKey===CONS[j]||curKey.indexOf(CONS[j])===0){curCons=CONS[j];break}}}
@@ -214,7 +326,7 @@ function glyphSheet(){stash();var cs=Object.keys(glyphs);if(!cs.length){document
  var c=document.createElement('canvas');c.width=cols*cell;c.height=rows*cell;var x=c.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.strokeStyle='#111';x.lineWidth=5;x.lineCap='round';
  cs.forEach(function(ch,i){var ox=(i%cols)*cell,oy=Math.floor(i/cols)*cell;
-  (glyphs[ch]||[]).forEach(function(s){x.beginPath();s.forEach(function(p,j){var px=ox+p[0]*cell/600,py=oy+p[1]*cell/600;j?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()})});
+  (glyphs[ch]||[]).forEach(function(s){x.lineWidth=(s.w||14)*cell/600;x.beginPath();s.forEach(function(p,j){var px=ox+p[0]*cell/600,py=oy+p[1]*cell/600;j?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()})});
  dlCanvas(c,'kannada-glyph-sheet.png')}
 function advFor(ch){if(SIGNS.indexOf(ch)>=0)return['ಂ','ಃ','್'].indexOf(ch)>=0?0:320;return 650}
 function makeFont(){var o=document.getElementById('o');stash();
@@ -224,7 +336,7 @@ function makeFont(){var o=document.getElementById('o');stash();
  sc.onload=function(){try{var notdef=new opentype.Glyph({name:'.notdef',unicode:0,advanceWidth:650,path:new opentype.Path()});
   var gs=[notdef],seen={};
   Object.keys(glyphs).forEach(function(ch){var path=new opentype.Path();var W=26;
-   glyphs[ch].forEach(function(s){for(var i=1;i<s.length;i++){var a=s[i-1],b=s[i];
+   glyphs[ch].forEach(function(s){W=(s.w||14)*26/14;for(var i=1;i<s.length;i++){var a=s[i-1],b=s[i];
     var dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len*W/2,ny=dx/len*W/2;
     var pts=[[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]];
     pts.forEach(function(p,j){var X=p[0]*1000/600,Y=800-p[1]*1000/600;j?path.lineTo(X,Y):path.moveTo(X,Y)});path.close()}});
