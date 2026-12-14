@@ -183,6 +183,26 @@ a{color:#4f46e5}
 <button type="button" onclick="xyDrawPoints()">• Draw Points</button>
 <button type="button" onclick="xyClear()">Clear table</button>
 </div>
+
+<div id="kfSheetBar" style="border:2px solid #4f46e5;border-radius:14px;padding:12px;margin:10px 0;background:#eef2ff">
+<div style="font-weight:900;font-size:17px;margin-bottom:8px">📋 ಬರೆಯೋ ರೀತಿ — Drawing mode</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" id="kfMode1" onclick="kfSetMode(1)" style="flex:1;min-height:52px;font-size:16px;font-weight:800;border:2px solid #4f46e5;border-radius:12px;background:#4f46e5;color:#fff;cursor:pointer">1 ಅಕ್ಷರ</button>
+<button type="button" id="kfMode10" onclick="kfSetMode(10)" style="flex:1;min-height:52px;font-size:16px;font-weight:800;border:2px solid #4f46e5;border-radius:12px;background:#fff;color:#3730a3;cursor:pointer">📋 10 ಅಕ್ಷರ ಒಂದೇ canvas</button>
+</div>
+<div id="kfSheetCtl" style="display:none;margin-top:10px">
+<div id="kfSheetInfo" style="font-weight:800;font-size:16px;margin:6px 0"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<button type="button" onclick="kfSheetStep(-1)" style="flex:1;min-height:52px;font-size:16px;font-weight:800;border:2px solid #d1d5db;border-radius:12px;background:#fff;cursor:pointer">◀ ಹಿಂದಿನ 10</button>
+<button type="button" onclick="kfSheetStep(1)" style="flex:1;min-height:52px;font-size:16px;font-weight:800;border:0;border-radius:12px;background:#15803d;color:#fff;cursor:pointer">Save → ಮುಂದಿನ 10 ▶</button>
+</div>
+<label style="display:block;margin-top:10px;text-transform:none;font-size:15px;color:#111;font-weight:700">🔍 Draw size (canvas ದೊಡ್ಡದು / ಸಣ್ಣದು) <input type="range" id="kfSheetZoom" aria-label="Sheet draw size" min="100" max="320" value="170" style="width:100%" oninput="kfSheetZoomSet(this.value)"></label>
+<div style="font-size:14px;color:#374151">ಒಂದೇ canvas ನಲ್ಲಿ 10 ಅಕ್ಷರ ಪಕ್ಕಪಕ್ಕ ಬರೆಯಿರಿ — size / look compare ಆಗುತ್ತೆ. ಯಾವ box ಒತ್ತಿದ್ರೂ ಆ ಅಕ್ಷರ select ಆಗುತ್ತೆ. ಎಲ್ಲಾ tools (Line, Corner, Curve, Erase, Brush, Thickness) ಹಾಗೇ ಕೆಲಸ ಮಾಡುತ್ತೆ. Skip ಬೇಕಾದ ಅಕ್ಷರ select ಮಾಡಿ ಕೆಳಗಿನ Skip ಒತ್ತಿ.</div>
+</div>
+</div>
+<div id="kfSheetWrap" style="display:none;overflow:auto;border:1px solid #e5e7eb;border-radius:12px;background:#fff;margin:10px 0">
+<canvas id="kfSheet" width="1500" height="600" style="touch-action:none;cursor:crosshair;display:block;width:170%;max-width:none"></canvas>
+</div>
 <canvas id="pad" class="prev" width="600" height="600" style="touch-action:none;cursor:crosshair"></canvas><p style="font-weight:700;margin:10px 0 4px">ಹಂತ: 1) ಅಕ್ಷರ ಬರೆ ✍️ &nbsp; 2) <strong>Next ಒತ್ತು</strong> — ಮುಂದಿನ ಅಕ್ಷರ ಬರುತ್ತೆ &nbsp; 3) ಯಾವಾಗ ಬೇಕಾದರೂ Download TTF — ಉಳಿದ ಅಕ್ಷರ universal Kannada fallback</p>
 <button class="act sec" onclick="clearPad()">Clear</button>
 <button class="act sec" id="skipBtn" onclick="skipGlyph()">⏭ Skip ಈ ಅಕ್ಷರ ಬೇಡ</button>
@@ -534,4 +554,96 @@ async function makeFont(){var o=document.getElementById('o');kfFitSize();stash()
   o.textContent='✅ ZIP downloaded ('+Math.round(zip.size/1024)+' KB): Thin + Regular + Bold — ಒಂದೇ '+family+' family. '+drawn+' ನಿಮ್ಮ ಅಕ್ಷರ + '+fallback+' universal Kannada fallback. (Fallback: Noto Sans Kannada, OFL)';
  }catch(e){o.textContent='Font build error: '+e.message+' — glyph sheet PNG still works.'}}
 show();xyAddRow(100,450);xyAddRow(100,150);xyAddRow(450,450);
-</script><footer style="text-align:center;padding:16px;font-size:14px"><a href="privacy.html">Privacy Policy</a> · <a href="faq.html">FAQ</a> · <a href="refund.html">Refund Policy</a> · <a href="contact.html">Contact</a> · <a href="about.html">About</a> · <a href="https://avigyani.com/Humanizer/">Best Free Tools Online</a></footer><div style="text-align:center;padding:10px 16px 22px;font-size:13px;color:#6b7280">© 2026 avigyani · Font Maker tool &amp; site copyright avigyani (<a href="https://avigyani.com/">avigyani.com</a>) — copying/replicating this tool is not permitted. Fonts you create are free to use; licence inside the ZIP.</div></body></html>
+</script><footer style="text-align:center;padding:16px;font-size:14px"><a href="privacy.html">Privacy Policy</a> · <a href="faq.html">FAQ</a> · <a href="refund.html">Refund Policy</a> · <a href="contact.html">Contact</a> · <a href="about.html">About</a> · <a href="https://avigyani.com/Humanizer/">Best Free Tools Online</a></footer><div style="text-align:center;padding:10px 16px 22px;font-size:13px;color:#6b7280">© 2026 avigyani · Font Maker tool &amp; site copyright avigyani (<a href="https://avigyani.com/">avigyani.com</a>) — copying/replicating this tool is not permitted. Fonts you create are free to use; licence inside the ZIP.</div>
+<script>
+/* ===== 10-glyph sheet mode (additive; single mode untouched) ===== */
+var kfMode=1,kfSheetGroup=0,kfSheetCur=null;
+function kfSheetKeys(){return ALL.slice(kfSheetGroup*10,kfSheetGroup*10+10)}
+function kfSheetGroups(){return Math.ceil(ALL.length/10)}
+function kfSetMode(m){stash();kfMode=m;
+ document.getElementById('kfSheetCtl').style.display=m===10?'block':'none';
+ document.getElementById('kfSheetWrap').style.display=m===10?'block':'none';
+ document.getElementById('pad').style.display=m===10?'none':'';
+ var b1=document.getElementById('kfMode1'),b10=document.getElementById('kfMode10');
+ b1.style.background=m===1?'#4f46e5':'#fff';b1.style.color=m===1?'#fff':'#3730a3';
+ b10.style.background=m===10?'#4f46e5':'#fff';b10.style.color=m===10?'#fff':'#3730a3';
+ if(m===10){var i=ALL.indexOf(curKey);kfSheetGroup=Math.floor(Math.max(0,i)/10);kfSheetDraw()}
+ redraw()}
+function kfSheetZoomSet(v){document.getElementById('kfSheet').style.width=v+'%'}
+function kfSheetSelect(ch){if(ch===curKey)return;stash();curKey=ch;
+ for(var k=0;k<CATS.length;k++){if(CATS[k].list.indexOf(curKey)>=0){curCat=CATS[k].id;break}}
+ if(curCat==='kagu'){for(var j=0;j<CONS.length;j++){if(curKey===CONS[j]||curKey.indexOf(CONS[j])===0){curCons=CONS[j];break}}}
+ show()}
+function kfSheetStep(d){stash();kfSheetGroup=Math.min(kfSheetGroups()-1,Math.max(0,kfSheetGroup+d));
+ var keys=kfSheetKeys(),pick=keys[0];
+ for(var i=0;i<keys.length;i++){if(!skipped[keys[i]]){pick=keys[i];break}}
+ kfSheetSelect(pick);kfSheetDraw();
+ document.getElementById('kfSheetWrap').scrollIntoView({behavior:'smooth',block:'center'})}
+function kfSheetDraw(){if(kfMode!==10)return;
+ var c=document.getElementById('kfSheet'),x=c.getContext('2d'),keys=kfSheetKeys(),cell=300;
+ x.fillStyle='#fff';x.fillRect(0,0,1500,600);
+ keys.forEach(function(ch,i){var ox=(i%5)*cell,oy=Math.floor(i/5)*cell,active=(ch===curKey);
+  x.fillStyle=active?'rgba(79,70,229,0.06)':(skipped[ch]?'#f3f4f6':'#fff');x.fillRect(ox,oy,cell,cell);
+  x.strokeStyle=active?'#4f46e5':'#d1d5db';x.lineWidth=active?5:2;x.strokeRect(ox+2,oy+2,cell-4,cell-4);
+  /* guides: cap 150, x-height 300, baseline 450, descender 540 (600-space) */
+  [[150,'#2563eb'],[300,'#9333ea'],[450,'#16a34a'],[540,'#9ca3af']].forEach(function(g){
+   x.strokeStyle=g[1];x.lineWidth=g[0]===450?2:1;x.setLineDash(g[0]===450?[]:[6,5]);
+   x.beginPath();x.moveTo(ox+4,oy+g[0]/2);x.lineTo(ox+cell-4,oy+g[0]/2);x.stroke();x.setLineDash([])});
+  x.fillStyle='rgba(79,70,229,0.12)';x.font='180px sans-serif';x.textAlign='center';
+  x.fillText(SIGNS.indexOf(ch)>=0?'\u25cc'+ch:ch,ox+cell/2,oy+225);
+  var src=active?strokes:(glyphs[ch]||[]);
+  src.forEach(function(s){var ms=s.map(function(p){return[ox+p[0]/2,oy+p[1]/2]});ms.w=Math.max(2,(s.w||14)/2);drawStroke(x,ms,'#111')});
+  if(active&&kfPreview){var mp=kfPreview.map(function(p){return[ox+p[0]/2,oy+p[1]/2]});mp.w=Math.max(2,(kfPreview.w||14)/2);drawStroke(x,mp,'#4f46e5')}
+  if(active&&kfShape){x.fillStyle='#dc2626';kfShape.pts.forEach(function(p){x.beginPath();x.arc(ox+p[0]/2,oy+p[1]/2,5,0,7);x.fill()})}
+  x.fillStyle=active?'#4f46e5':'#6b7280';x.font='bold 26px sans-serif';x.textAlign='left';
+  x.fillText(ch+(skipped[ch]?' \u23ed':((glyphs[ch]&&glyphs[ch].length)||(active&&strokes.length)?' \u2713':'')),ox+12,oy+36);
+  x.font='bold 18px sans-serif';x.textAlign='right';x.fillText((kfSheetGroup*10+i+1)+'',ox+cell-12,oy+30)});
+ var info=document.getElementById('kfSheetInfo');
+ if(info)info.textContent='Sheet '+(kfSheetGroup+1)+' / '+kfSheetGroups()+' — '+(kfSheetGroup*10+1)+'\u2013'+(kfSheetGroup*10+keys.length)+' : '+keys.join(' ')+'  ·  ಈಗ: '+curKey;
+}
+/* wrap redraw/show so sheet stays in sync with existing tools */
+var _kfRedraw=redraw;redraw=function(){_kfRedraw();kfSheetDraw()};
+var _kfShow=show;show=function(){_kfShow();
+ if(kfMode===10){var i=ALL.indexOf(curKey);if(i>=0&&Math.floor(i/10)!==kfSheetGroup)kfSheetGroup=Math.floor(i/10);kfSheetDraw()}};
+function kfSheetPos(e){var c=document.getElementById('kfSheet'),r=c.getBoundingClientRect();
+ var t=e.touches?e.touches[0]:e;
+ var px=(t.clientX-r.left)*1500/r.width,py=(t.clientY-r.top)*600/r.height;
+ var col=Math.min(4,Math.max(0,Math.floor(px/300))),row=Math.min(1,Math.max(0,Math.floor(py/300)));
+ var idx=row*5+col,keys=kfSheetKeys();
+ return{ch:keys[idx],p:[Math.max(0,Math.min(600,(px-col*300)*2)),Math.max(0,Math.min(600,(py-row*300)*2))]}};
+var kfSheetPad=document.getElementById('kfSheet');
+kfSheetPad.addEventListener('pointerdown',function(e){e.preventDefault();
+ kfSheetPad.setPointerCapture&&e.pointerId!==undefined&&kfSheetPad.setPointerCapture(e.pointerId);
+ var s=kfSheetPos(e);if(!s.ch)return;kfSheetSelect(s.ch);var p=s.p;
+ if(kfTool==='pen'){pushUndo();curStroke=[p];curStroke.w=brushW();strokes.push(curStroke);redraw()}
+ else if(kfTool==='line'){kfDragStart=p;kfPreview=[p,p];kfPreview.w=brushW();redraw()}
+ else if(kfTool==='corner'){if(!kfShape)kfShape={pts:[p]};else kfShape.pts.push(snapPt(kfShape.pts[kfShape.pts.length-1],p));syncShapeBtns();
+  kfPreview=fillet(kfShape.pts,+document.getElementById('kfRadius').value);kfPreview.w=brushW();redraw()}
+ else if(kfTool==='curve'){if(!kfShape)kfShape={pts:[p]};else kfShape.pts.push(p);syncShapeBtns();
+  if(kfShape.pts.length===3){pushUndo();var st=bezier(kfShape.pts[0],kfShape.pts[1],kfShape.pts[2]);st.w=brushW();strokes.push(st);kfShape=null;kfPreview=null;syncShapeBtns();stash()}
+  else if(kfShape.pts.length===2){kfPreview=bezier(kfShape.pts[0],kfShape.pts[1],kfShape.pts[1]);kfPreview.w=brushW()}
+  redraw()}
+ else if(kfTool==='point'){var rows=xyRows(),empty=null;rows.forEach(function(tr){var ins=tr.querySelectorAll('input');if(!empty&&ins[0].value===''&&ins[1].value==='')empty=tr});
+  if(empty){var i2=empty.querySelectorAll('input');i2[0].value=Math.round(p[0]);i2[1].value=Math.round(p[1])}else xyAddRow(p[0],p[1]);
+  kfPreview=[[p[0]-1,p[1]],[p[0]+1,p[1]]];kfPreview.w=brushW()+8;redraw()}
+ else if(kfTool==='erase'){var best=-1,bd=40;
+  strokes.forEach(function(st2,i){st2.forEach(function(q){var d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best=i}})});
+  if(best>=0){pushUndo();strokes.splice(best,1);stash();redraw()}}});
+kfSheetPad.addEventListener('pointermove',function(e){var s=kfSheetPos(e),p=s.p;
+ document.getElementById('kfXYPos').textContent='X: '+Math.round(p[0])+' , Y: '+Math.round(p[1])+(s.ch?' · '+s.ch:'');
+ if(kfTool==='pen'&&curStroke){if(s.ch===curKey)curStroke.push(p);redraw()}
+ else if(kfTool==='line'&&kfDragStart){var q=snapPt(kfDragStart,p);kfPreview=[kfDragStart,q];kfPreview.w=brushW();
+  document.getElementById('kfAngle').textContent=angleOf(kfDragStart,q)+'\u00b0';redraw()}
+ else if(kfTool==='corner'&&kfShape&&kfShape.pts.length){var q2=snapPt(kfShape.pts[kfShape.pts.length-1],p);
+  document.getElementById('kfAngle').textContent=angleOf(kfShape.pts[kfShape.pts.length-1],q2)+'\u00b0';
+  kfPreview=fillet(kfShape.pts.concat([q2]),+document.getElementById('kfRadius').value);kfPreview.w=brushW();redraw()}
+ else if(kfTool==='curve'&&kfShape&&kfShape.pts.length===2){kfPreview=bezier(kfShape.pts[0],kfShape.pts[1],p);kfPreview.w=brushW();redraw()}});
+function kfSheetEnd(e){if(kfTool==='pen'){curStroke=null;stash();renderTabs();redraw()}
+ else if(kfTool==='line'&&kfDragStart){var q=snapPt(kfDragStart,kfSheetPos(e).p);
+  if(Math.hypot(q[0]-kfDragStart[0],q[1]-kfDragStart[1])>4){pushUndo();var st=[kfDragStart,q];st.w=brushW();strokes.push(st);stash();renderTabs()}
+  kfDragStart=null;kfPreview=null;redraw()}}
+kfSheetPad.addEventListener('pointerup',kfSheetEnd);
+kfSheetPad.addEventListener('pointercancel',function(){curStroke=null;kfDragStart=null;kfPreview=null;stash();redraw()});
+kfSheetPad.addEventListener('dblclick',function(){if(kfTool==='corner'){finishShape();stash();renderTabs();redraw()}});
+</script>
+</body></html>
