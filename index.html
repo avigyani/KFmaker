@@ -451,6 +451,13 @@ function fontMeta(font,family,style,weight){try{
  font.names.fullName={en:family+' '+style};font.names.postScriptName={en:ps};
  font.names.preferredFamily={en:family};font.names.preferredSubfamily={en:style};
  font.names.uniqueID={en:ps+';avigyani'};
+ font.names.copyright={en:'Copyright (c) 2026 avigyani (avigyani.com). Font created with avigyani Font Maker.'};
+ font.names.manufacturer={en:'avigyani'};font.names.designer={en:'avigyani'};
+ font.names.manufacturerURL={en:'https://avigyani.com/KFmaker/'};font.names.designerURL={en:'https://avigyani.com/'};
+ font.names.description={en:'Created free with avigyani Font Maker - https://avigyani.com/KFmaker/ and https://avigyani.com/Humanizer/'};
+ font.names.license={en:'Free to use. Font tool and site (c) avigyani, avigyani.com - copying or replicating the tool/site is not permitted. Fallback glyphs: Noto Sans Kannada (OFL). See LICENSE.txt in the ZIP.'};
+ font.names.licenseURL={en:'https://avigyani.com/KFmaker/'};
+ font.names.version={en:'Version 1.000'};font.names.trademark={en:'avigyani Font Maker'};
  if(font.tables&&font.tables.os2){font.tables.os2.usWeightClass=weight;
   font.tables.os2.fsSelection=style==='Bold'?0x20:0x40}
  if(font.tables&&font.tables.head){font.tables.head.macStyle=style==='Bold'?1:0}
@@ -477,8 +484,9 @@ async function makeFont(){var o=document.getElementById('o');kfFitSize();stash()
    fontMeta(font,family,wt[0],wt[2]);
    var buf=font.toArrayBuffer();total+=buf.byteLength;
    files.push({name:family.replace(/\s+/g,'')+'-'+wt[0]+'.ttf',data:new Uint8Array(buf)})});
+  files.push({name:'LICENSE.txt',data:new TextEncoder().encode('FONT LICENCE\n============\nFont: '+family+' (Thin / Regular / Bold)\nCreated with avigyani Font Maker: https://avigyani.com/KFmaker/ and https://avigyani.com/Humanizer/\n\nCopyright (c) 2026 avigyani (avigyani.com).\n\n- This font is free to use for personal and commercial work.\n- The letters you drew are yours.\n- The Font Maker tool, its code and the avigyani.com websites are copyright avigyani. Copying, cloning or replicating the tool or site is not permitted.\n- Fallback glyphs (letters not drawn) are from Noto Sans Kannada under the SIL Open Font License (OFL).\n- Keep this licence file with the font when sharing it.\n\nContact: hospitalityabhi01@gmail.com\n')});
   var zip=zipStore(files);dl(zip,family.replace(/\s+/g,'')+'-Fonts.zip');
   o.textContent='✅ ZIP downloaded ('+Math.round(zip.size/1024)+' KB): Thin + Regular + Bold — ಒಂದೇ '+family+' family. '+drawn+' ನಿಮ್ಮ ಅಕ್ಷರ + '+fallback+' universal Kannada fallback. (Fallback: Noto Sans Kannada, OFL)';
  }catch(e){o.textContent='Font build error: '+e.message+' — glyph sheet PNG still works.'}}
 show();xyAddRow(100,450);xyAddRow(100,150);xyAddRow(450,450);
-</script><footer style="text-align:center;padding:16px;font-size:14px"><a href="privacy.html">Privacy Policy</a> · <a href="faq.html">FAQ</a> · <a href="refund.html">Refund Policy</a> · <a href="contact.html">Contact</a> · <a href="about.html">About</a> · <a href="https://avigyani.com/Humanizer/">Best Free Tools Online</a></footer></body></html>
+</script><footer style="text-align:center;padding:16px;font-size:14px"><a href="privacy.html">Privacy Policy</a> · <a href="faq.html">FAQ</a> · <a href="refund.html">Refund Policy</a> · <a href="contact.html">Contact</a> · <a href="about.html">About</a> · <a href="https://avigyani.com/Humanizer/">Best Free Tools Online</a></footer><div style="text-align:center;padding:10px 16px 22px;font-size:13px;color:#6b7280">© 2026 avigyani · Font Maker tool &amp; site copyright avigyani (<a href="https://avigyani.com/">avigyani.com</a>) — copying/replicating this tool is not permitted. Fonts you create are free to use; licence inside the ZIP.</div></body></html>
