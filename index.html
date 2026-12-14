@@ -189,7 +189,7 @@ a{color:#4f46e5}
 <button class="act" onclick="saveNext()" style="font-size:18px;padding:16px 30px">Save → Next ಒತ್ತು ▶</button>
 <button class="act sec" onclick="prevCh()" style="font-size:16px;padding:14px 22px">◀ Previous ಹಿಂದೆ</button>
 <div style="margin:14px 0;padding:12px;border:2px solid #4f46e5;border-radius:14px;background:#eef2ff"><div style="font-weight:900;font-size:17px;margin-bottom:8px">✒️ Font thickness — Thin / Regular / Bold</div><div style="display:flex;gap:8px" role="group" aria-label="Font thickness"><button type="button" class="kf-weight" data-w="6" style="flex:1;min-height:56px;font-size:17px;border:1px solid #d1d5db;border-radius:12px;background:#fff;font-weight:300;cursor:pointer">Thin</button><button type="button" class="kf-weight" data-w="14" style="flex:1;min-height:56px;font-size:17px;border:2px solid #4f46e5;border-radius:12px;background:#fff;font-weight:500;cursor:pointer">Regular</button><button type="button" class="kf-weight" data-w="28" style="flex:1;min-height:56px;font-size:17px;border:1px solid #d1d5db;border-radius:12px;background:#fff;font-weight:900;cursor:pointer">Bold</button></div></div>
-<button class="act" onclick="makeFont()">⬇ Download Font (TTF)</button>
+<button class="act" onclick="makeFont()">⬇ Download Thin + Regular + Bold (ZIP)</button>
 <button class="act sec" onclick="glyphSheet()">⬇ Glyph sheet PNG</button>
 <div class="out" id="o">ಸ್ವರ, ವ್ಯಂಜನ, ಪೂರ್ಣ ಕಾಗುಣಿತ (ಪ್ರತಿ ವ್ಯಂಜನಕ್ಕೂ 15 ರೂಪ), ಒತ್ತಕ್ಷರ, ಅಂಕಿ, ಚಿಹ್ನೆ — ಎಲ್ಲಾ ಬರೆಯಬಹುದು. Draw each letter and Save; you do not need to finish all — download anytime. Honest note: this makes a simple display font; ಕಾಗುಣಿತ ಚಿಹ್ನೆಗಳು (ಾ ಿ ೀ …) ಬರೆದರೆ typing ನಲ್ಲಿ ಸೇರುತ್ತವೆ, ಪೂರ್ಣ ಕಾಗುಣಿತ ರೂಪಗಳು font ಒಳಗೆ glyph ಆಗಿ ಇರುತ್ತವೆ.</div></div>
 <h2>What is Kannada Font Maker?</h2><p>Kannada Font Maker is a free online tool to <strong>create your own Kannada font</strong> in your browser. Draw <strong>768 glyphs</strong> — 16 ಸ್ವರಗಳು (vowels), 35 ವ್ಯಂಜನಗಳು (consonants), <strong>525 ಕಾಗುಣಿತ</strong> forms, vowel signs, 84 ಒತ್ತಕ್ಷರ (conjuncts), Kannada digits and punctuation — then download a real <strong>TTF font</strong> file. No login, no sign-up, no limit; drawing happens on your phone or computer and nothing is uploaded.</p><h2>How to make Kannada font</h2><ol><li><strong>Pick a letter tab:</strong> Pick a tab — ಸ್ವರಗಳು, ವ್ಯಂಜನ + ಕಾಗುಣಿತ, ಕಾಗುಣಿತ ಚಿಹ್ನೆಗಳು, ಒತ್ತಕ್ಷರ, or ಅಂಕಿಗಳು + ಚಿಹ್ನೆಗಳು.</li><li><strong>Draw the letter:</strong> Tap a letter and draw it with your finger or mouse over the faint guide.</li><li><strong>Save and continue:</strong> Tap Save → Next ಒತ್ತು to go to the next letter. You do not need to finish all 768 letters.</li><li><strong>Download and install TTF:</strong> Tap Download Font (TTF) and install the font on your phone or PC.</li></ol><h2>How to use your font — Canva, Word, Photoshop</h2>
@@ -412,12 +412,12 @@ function kfFlat(cmds,tol){var contours=[],cur=null,last=null,start=null;
   else if(c.type==='Q'){quad(last,[c.x1,c.y1],[c.x,c.y]);last=[c.x,c.y]}
   else if(c.type==='Z'){if(cur&&start)cur.push(start)}});
  return contours}
-function kfStroke(path,s){
+function kfStroke(path,s,forceW){
  var pts=s.filter(function(p,i){return i===0||Math.hypot(p[0]-s[i-1][0],p[1]-s[i-1][1])>=1.5});
  pts=kfRdp(pts,3.5);
  if(!pts.length)return;
  if(pts.length<2)pts=[pts[0],[pts[0][0]+1,pts[0][1]]];
- var W=(s.w||14)*26/14/2,left=[],right=[];
+ var W=(forceW||s.w||14)*26/14/2,left=[],right=[];
  for(var i=0;i<pts.length;i++){var a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
   var dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len*W,ny=dx/len*W;
   left.push([pts[i][0]+nx,pts[i][1]+ny]);right.push([pts[i][0]-nx,pts[i][1]-ny])}
@@ -433,24 +433,52 @@ function fallbackPath(fb,ch){var g=fb.charToGlyph(ch);if(!g||g.index===0)return 
    if(prev&&Math.abs(X-prev[0])<2&&Math.abs(Y-prev[1])<2)return;
    if(prev)path.lineTo(X,Y);else path.moveTo(X,Y);prev=[X,Y]});path.close()});
  return{path:path,advanceWidth:Math.round((g.advanceWidth||650)*sc)}}
+
+function zipStore(files){var enc=new TextEncoder(),chunks=[],central=[],offset=0;
+ function crc32(d){var t=crc32.t;if(!t){t=crc32.t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}var crc=0xFFFFFFFF;for(var i=0;i<d.length;i++)crc=t[(crc^d[i])&255]^(crc>>>8);return (crc^0xFFFFFFFF)>>>0}
+ function u16(v){return [v&255,(v>>>8)&255]}function u32(v){return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]}
+ files.forEach(function(f){var name=enc.encode(f.name),data=f.data,crc=crc32(data);
+  var head=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0)));
+  chunks.push(head,name,data);
+  var cen=new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset)));
+  central.push(cen,name);offset+=head.length+name.length+data.length});
+ var cenSize=central.reduce(function(a,c){return a+c.length},0);
+ var end=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cenSize),u32(offset),u16(0)));
+ return new Blob(chunks.concat(central,[end]),{type:'application/zip'})}
+function fontMeta(font,family,style,weight){try{
+ var ps=(family+'-'+style).replace(/[^A-Za-z0-9-]/g,'');
+ font.names.fontFamily={en:family};font.names.fontSubfamily={en:style};
+ font.names.fullName={en:family+' '+style};font.names.postScriptName={en:ps};
+ font.names.preferredFamily={en:family};font.names.preferredSubfamily={en:style};
+ font.names.uniqueID={en:ps+';avigyani'};
+ if(font.tables&&font.tables.os2){font.tables.os2.usWeightClass=weight;
+  font.tables.os2.fsSelection=style==='Bold'?0x20:0x40}
+ if(font.tables&&font.tables.head){font.tables.head.macStyle=style==='Bold'?1:0}
+}catch(e){}}
 async function makeFont(){var o=document.getElementById('o');kfFitSize();stash();redraw();
  o.textContent='Building TTF font… ಬರೆದ ಅಕ್ಷರ + ಉಳಿದದ್ದಕ್ಕೆ universal Kannada fallback ಸೇರಿಸುತ್ತಿದ್ದೇನೆ…';
  try{await loadScript('https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js');
   var fb=null;try{var r=await fetch('https://fonts.gstatic.com/s/notosanskannada/v32/8vIs7xs32H97qzQKnzfeXycxXZyUmySvZWItmf1fe6TVmgop9ndpS-BqHEyGrDvNzSI.ttf');if(r.ok)fb=opentype.parse(await r.arrayBuffer())}catch(e){}
-  var gs=[new opentype.Glyph({name:'.notdef',unicode:0,advanceWidth:650,path:new opentype.Path()})],seen={},drawn=0,fallback=0;
-  function addGlyph(ch,path,adv){var cps=Array.from(ch).map(function(c){return c.codePointAt(0)});
-   var opts={name:'uni'+cps.map(function(cp){return cp.toString(16).toUpperCase()}).join('_'),advanceWidth:adv,path:path};
-   if(cps.length===1){if(seen[cps[0]])return;opts.unicode=cps[0];seen[cps[0]]=1}
-   gs.push(new opentype.Glyph(opts))}
-  ALL.forEach(function(ch){
-   if(glyphs[ch]&&!skipped[ch]){var path=new opentype.Path();
-    glyphs[ch].forEach(function(s){kfStroke(path,s)});
-    addGlyph(ch,path,advFor(ch));drawn++}
-   else if(fb&&Array.from(ch).length===1){var f=fallbackPath(fb,ch);if(f){addGlyph(ch,f.path,f.advanceWidth);fallback++}}});
-  if(fb)' ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'.split('').forEach(function(ch){var f=fallbackPath(fb,ch);if(f)addGlyph(ch,f.path,f.advanceWidth);else if(ch===' ')addGlyph(ch,new opentype.Path(),280)});
-  var font=new opentype.Font({familyName:document.getElementById('fname').value||'MyKannadaFont',styleName:'Regular',unitsPerEm:1000,ascender:800,descender:-200,glyphs:gs});
-  var buf=font.toArrayBuffer();dl(new Blob([buf],{type:'font/ttf'}),(document.getElementById('fname').value||'mykannadafont')+'.ttf');
-  o.textContent='✅ TTF downloaded ('+Math.round(buf.byteLength/1024)+' KB): '+drawn+' ನಿಮ್ಮ ಅಕ್ಷರ + '+fallback+' universal Kannada fallback ಅಕ್ಷರ. Skip/ಬರೆಯದ ಅಕ್ಷರ blank ಆಗಲ್ಲ — ಪೂರ್ಣ font usable. (Fallback: Noto Sans Kannada, OFL)';
+  var family=document.getElementById('fname').value||'MyKannadaFont';
+  var weights=[['Thin',6,100],['Regular',14,400],['Bold',28,700]],files=[],drawn=0,fallback=0,total=0;
+  weights.forEach(function(wt){
+   var gs=[new opentype.Glyph({name:'.notdef',unicode:0,advanceWidth:650,path:new opentype.Path()})],seen={};drawn=0;fallback=0;
+   function addGlyph(ch,path,adv){var cps=Array.from(ch).map(function(c){return c.codePointAt(0)});
+    var opts={name:'uni'+cps.map(function(cp){return cp.toString(16).toUpperCase()}).join('_'),advanceWidth:adv,path:path};
+    if(cps.length===1){if(seen[cps[0]])return;opts.unicode=cps[0];seen[cps[0]]=1}
+    gs.push(new opentype.Glyph(opts))}
+   ALL.forEach(function(ch){
+    if(glyphs[ch]&&!skipped[ch]){var path=new opentype.Path();
+     glyphs[ch].forEach(function(st){kfStroke(path,st,wt[1])});
+     addGlyph(ch,path,advFor(ch));drawn++}
+    else if(fb&&Array.from(ch).length===1){var f=fallbackPath(fb,ch);if(f){addGlyph(ch,f.path,f.advanceWidth);fallback++}}});
+   if(fb)' ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'.split('').forEach(function(ch){var f=fallbackPath(fb,ch);if(f)addGlyph(ch,f.path,f.advanceWidth);else if(ch===' ')addGlyph(ch,new opentype.Path(),280)});
+   var font=new opentype.Font({familyName:family,styleName:wt[0],unitsPerEm:1000,ascender:800,descender:-200,glyphs:gs});
+   fontMeta(font,family,wt[0],wt[2]);
+   var buf=font.toArrayBuffer();total+=buf.byteLength;
+   files.push({name:family.replace(/\s+/g,'')+'-'+wt[0]+'.ttf',data:new Uint8Array(buf)})});
+  var zip=zipStore(files);dl(zip,family.replace(/\s+/g,'')+'-Fonts.zip');
+  o.textContent='✅ ZIP downloaded ('+Math.round(zip.size/1024)+' KB): Thin + Regular + Bold — ಒಂದೇ '+family+' family. '+drawn+' ನಿಮ್ಮ ಅಕ್ಷರ + '+fallback+' universal Kannada fallback. (Fallback: Noto Sans Kannada, OFL)';
  }catch(e){o.textContent='Font build error: '+e.message+' — glyph sheet PNG still works.'}}
 show();xyAddRow(100,450);xyAddRow(100,150);xyAddRow(450,450);
 </script><footer style="text-align:center;padding:16px;font-size:14px"><a href="privacy.html">Privacy Policy</a> · <a href="faq.html">FAQ</a> · <a href="refund.html">Refund Policy</a> · <a href="contact.html">Contact</a> · <a href="about.html">About</a> · <a href="https://avigyani.com/Humanizer/">Best Free Tools Online</a></footer></body></html>
