@@ -196,12 +196,12 @@ a{color:#4f46e5}
 <button type="button" onclick="kfSheetStep(-1)" style="flex:1;min-height:52px;font-size:16px;font-weight:800;border:2px solid #d1d5db;border-radius:12px;background:#fff;cursor:pointer">◀ ಹಿಂದಿನ 10</button>
 <button type="button" onclick="kfSheetStep(1)" style="flex:1;min-height:52px;font-size:16px;font-weight:800;border:0;border-radius:12px;background:#15803d;color:#fff;cursor:pointer">Save → ಮುಂದಿನ 10 ▶</button>
 </div>
-<label style="display:block;margin-top:10px;text-transform:none;font-size:15px;color:#111;font-weight:700">🔍 Draw size (canvas ದೊಡ್ಡದು / ಸಣ್ಣದು) <input type="range" id="kfSheetZoom" aria-label="Sheet draw size" min="100" max="320" value="170" style="width:100%" oninput="kfSheetZoomSet(this.value)"></label>
+<label style="display:block;margin-top:10px;text-transform:none;font-size:15px;color:#111;font-weight:700">🔍 Draw size (canvas ದೊಡ್ಡದು / ಸಣ್ಣದು) <input type="range" id="kfSheetZoom" aria-label="Sheet draw size" min="100" max="320" value="100" style="width:100%" oninput="kfSheetZoomSet(this.value)"></label>
 <div style="font-size:14px;color:#374151">ಒಂದೇ canvas ನಲ್ಲಿ 10 ಅಕ್ಷರ ಪಕ್ಕಪಕ್ಕ ಬರೆಯಿರಿ — size / look compare ಆಗುತ್ತೆ. ಯಾವ box ಒತ್ತಿದ್ರೂ ಆ ಅಕ್ಷರ select ಆಗುತ್ತೆ. ಎಲ್ಲಾ tools (Line, Corner, Curve, Erase, Brush, Thickness) ಹಾಗೇ ಕೆಲಸ ಮಾಡುತ್ತೆ. Skip ಬೇಕಾದ ಅಕ್ಷರ select ಮಾಡಿ ಕೆಳಗಿನ Skip ಒತ್ತಿ.</div>
 </div>
 </div>
-<div id="kfSheetWrap" style="display:none;overflow:auto;border:1px solid #e5e7eb;border-radius:12px;background:#fff;margin:10px 0">
-<canvas id="kfSheet" width="1500" height="600" style="touch-action:none;cursor:crosshair;display:block;width:170%;max-width:none"></canvas>
+<div id="kfSheetWrap" style="display:none;overflow-x:auto;overflow-y:hidden;width:100%;max-width:100%;border:1px solid #e5e7eb;border-radius:12px;background:#fff;margin:10px 0">
+<canvas id="kfSheet" width="1500" height="600" style="touch-action:none;cursor:crosshair;display:block;width:100%;height:auto;max-width:none"></canvas>
 </div>
 <canvas id="pad" class="prev" width="600" height="600" style="touch-action:none;cursor:crosshair"></canvas><p style="font-weight:700;margin:10px 0 4px">ಹಂತ: 1) ಅಕ್ಷರ ಬರೆ ✍️ &nbsp; 2) <strong>Next ಒತ್ತು</strong> — ಮುಂದಿನ ಅಕ್ಷರ ಬರುತ್ತೆ &nbsp; 3) ಯಾವಾಗ ಬೇಕಾದರೂ Download TTF — ಉಳಿದ ಅಕ್ಷರ universal Kannada fallback</p>
 <button class="act sec" onclick="clearPad()">Clear</button>
@@ -567,7 +567,7 @@ function kfSetMode(m){stash();kfMode=m;
  var b1=document.getElementById('kfMode1'),b10=document.getElementById('kfMode10');
  b1.style.background=m===1?'#4f46e5':'#fff';b1.style.color=m===1?'#fff':'#3730a3';
  b10.style.background=m===10?'#4f46e5':'#fff';b10.style.color=m===10?'#fff':'#3730a3';
- if(m===10){var i=ALL.indexOf(curKey);kfSheetGroup=Math.floor(Math.max(0,i)/10);kfSheetDraw()}
+ if(m===10){var z=document.getElementById('kfSheetZoom');z.value=100;kfSheetZoomSet(100);document.getElementById('kfSheetWrap').scrollLeft=0;var i=ALL.indexOf(curKey);kfSheetGroup=Math.floor(Math.max(0,i)/10);kfSheetDraw()}
  redraw()}
 function kfSheetZoomSet(v){document.getElementById('kfSheet').style.width=v+'%'}
 function kfSheetSelect(ch){if(ch===curKey)return;stash();curKey=ch;
