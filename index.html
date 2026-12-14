@@ -372,8 +372,40 @@ function glyphSheet(){stash();var cs=Object.keys(glyphs);if(!cs.length){document
  dlCanvas(c,'kannada-glyph-sheet.png')}
 function advFor(ch){if(SIGNS.indexOf(ch)>=0)return['ಂ','ಃ','್'].indexOf(ch)>=0?0:320;return 650}
 function loadScript(src){return new Promise(function(res,rej){if(window.opentype)return res();var sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+function kfRdp(pts,eps){if(pts.length<3)return pts;var keep=new Array(pts.length).fill(false);keep[0]=keep[pts.length-1]=true;
+ function rec(a,b){var dmax=0,idx=-1,A=pts[a],B=pts[b],dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)||1;
+  for(var i=a+1;i<b;i++){var d=Math.abs((pts[i][0]-A[0])*dy-(pts[i][1]-A[1])*dx)/len;if(d>dmax){dmax=d;idx=i}}
+  if(dmax>eps&&idx>0){keep[idx]=true;rec(a,idx);rec(idx,b)}}
+ rec(0,pts.length-1);return pts.filter(function(_,i){return keep[i]})}
+function kfFlat(cmds,tol){var contours=[],cur=null,last=null,start=null;
+ function cubic(p0,p1,p2,p3){var n=Math.max(2,Math.ceil(Math.hypot(p3[0]-p0[0],p3[1]-p0[1])/tol));for(var i=1;i<=n;i++){var t=i/n,u=1-t;cur.push([u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]])}}
+ function quad(p0,p1,p2){var n=Math.max(2,Math.ceil(Math.hypot(p2[0]-p0[0],p2[1]-p0[1])/tol));for(var i=1;i<=n;i++){var t=i/n,u=1-t;cur.push([u*u*p0[0]+2*u*t*p1[0]+t*t*p2[0],u*u*p0[1]+2*u*t*p1[1]+t*t*p2[1]])}}
+ cmds.forEach(function(c){if(c.type==='M'){cur=[[c.x,c.y]];contours.push(cur);last=start=[c.x,c.y]}
+  else if(c.type==='L'){cur.push([c.x,c.y]);last=[c.x,c.y]}
+  else if(c.type==='C'){cubic(last,[c.x1,c.y1],[c.x2,c.y2],[c.x,c.y]);last=[c.x,c.y]}
+  else if(c.type==='Q'){quad(last,[c.x1,c.y1],[c.x,c.y]);last=[c.x,c.y]}
+  else if(c.type==='Z'){if(cur&&start)cur.push(start)}});
+ return contours}
+function kfStroke(path,s){
+ var pts=s.filter(function(p,i){return i===0||Math.hypot(p[0]-s[i-1][0],p[1]-s[i-1][1])>=1.5});
+ pts=kfRdp(pts,3.5);
+ if(!pts.length)return;
+ if(pts.length<2)pts=[pts[0],[pts[0][0]+1,pts[0][1]]];
+ var W=(s.w||14)*26/14/2,left=[],right=[];
+ for(var i=0;i<pts.length;i++){var a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
+  var dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len*W,ny=dx/len*W;
+  left.push([pts[i][0]+nx,pts[i][1]+ny]);right.push([pts[i][0]-nx,pts[i][1]-ny])}
+ left.concat(right.reverse()).forEach(function(p,j){var X=Math.round(p[0]*1000/600),Y=Math.round(800-p[1]*1000/600);j?path.lineTo(X,Y):path.moveTo(X,Y)});
+ path.close()}
 function fallbackPath(fb,ch){var g=fb.charToGlyph(ch);if(!g||g.index===0)return null;var sc=1000/(fb.unitsPerEm||1000);var path=new opentype.Path();
- (g.path.commands||[]).forEach(function(c){if(c.type==='M')path.moveTo(c.x*sc,c.y*sc);else if(c.type==='L')path.lineTo(c.x*sc,c.y*sc);else if(c.type==='C')path.curveTo(c.x1*sc,c.y1*sc,c.x2*sc,c.y2*sc,c.x*sc,c.y*sc);else if(c.type==='Q')path.quadraticCurveTo(c.x1*sc,c.y1*sc,c.x*sc,c.y*sc);else if(c.type==='Z')path.close()});
+ kfFlat(g.path.commands||[],14).forEach(function(cont){var c=cont.slice();
+  if(c.length>1&&c[0][0]===c[c.length-1][0]&&c[0][1]===c[c.length-1][1])c.pop();
+  if(c.length<3)return;
+  var far=0,fd=-1;c.forEach(function(p,i){var d=Math.hypot(p[0]-c[0][0],p[1]-c[0][1]);if(d>fd){fd=d;far=i}});
+  var pts=kfRdp(c.slice(0,far+1),7).concat(kfRdp(c.slice(far).concat([c[0]]),7).slice(1,-1));
+  var prev=null;pts.forEach(function(p){var X=Math.round(p[0]*sc),Y=Math.round(p[1]*sc);
+   if(prev&&Math.abs(X-prev[0])<2&&Math.abs(Y-prev[1])<2)return;
+   if(prev)path.lineTo(X,Y);else path.moveTo(X,Y);prev=[X,Y]});path.close()});
  return{path:path,advanceWidth:Math.round((g.advanceWidth||650)*sc)}}
 async function makeFont(){var o=document.getElementById('o');stash();
  o.textContent='Building TTF font… ಬರೆದ ಅಕ್ಷರ + ಉಳಿದದ್ದಕ್ಕೆ universal Kannada fallback ಸೇರಿಸುತ್ತಿದ್ದೇನೆ…';
@@ -386,15 +418,13 @@ async function makeFont(){var o=document.getElementById('o');stash();
    gs.push(new opentype.Glyph(opts))}
   ALL.forEach(function(ch){
    if(glyphs[ch]&&!skipped[ch]){var path=new opentype.Path();
-    glyphs[ch].forEach(function(s){var W=(s.w||14)*26/14;for(var i=1;i<s.length;i++){var a=s[i-1],b=s[i];
-     var dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len*W/2,ny=dx/len*W/2;
-     [[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]].forEach(function(p,j){var X=p[0]*1000/600,Y=800-p[1]*1000/600;j?path.lineTo(X,Y):path.moveTo(X,Y)});path.close()}});
+    glyphs[ch].forEach(function(s){kfStroke(path,s)});
     addGlyph(ch,path,advFor(ch));drawn++}
    else if(fb&&Array.from(ch).length===1){var f=fallbackPath(fb,ch);if(f){addGlyph(ch,f.path,f.advanceWidth);fallback++}}});
   if(fb)' ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'.split('').forEach(function(ch){var f=fallbackPath(fb,ch);if(f)addGlyph(ch,f.path,f.advanceWidth);else if(ch===' ')addGlyph(ch,new opentype.Path(),280)});
   var font=new opentype.Font({familyName:document.getElementById('fname').value||'MyKannadaFont',styleName:'Regular',unitsPerEm:1000,ascender:800,descender:-200,glyphs:gs});
-  dl(new Blob([font.toArrayBuffer()],{type:'font/ttf'}),(document.getElementById('fname').value||'mykannadafont')+'.ttf');
-  o.textContent='✅ TTF downloaded: '+drawn+' ನಿಮ್ಮ ಅಕ್ಷರ + '+fallback+' universal Kannada fallback ಅಕ್ಷರ. Skip/ಬರೆಯದ ಅಕ್ಷರ blank ಆಗಲ್ಲ — ಪೂರ್ಣ font usable. (Fallback: Noto Sans Kannada, OFL)';
+  var buf=font.toArrayBuffer();dl(new Blob([buf],{type:'font/ttf'}),(document.getElementById('fname').value||'mykannadafont')+'.ttf');
+  o.textContent='✅ TTF downloaded ('+Math.round(buf.byteLength/1024)+' KB): '+drawn+' ನಿಮ್ಮ ಅಕ್ಷರ + '+fallback+' universal Kannada fallback ಅಕ್ಷರ. Skip/ಬರೆಯದ ಅಕ್ಷರ blank ಆಗಲ್ಲ — ಪೂರ್ಣ font usable. (Fallback: Noto Sans Kannada, OFL)';
  }catch(e){o.textContent='Font build error: '+e.message+' — glyph sheet PNG still works.'}}
 show();xyAddRow(100,450);xyAddRow(100,150);xyAddRow(450,450);
 </script><footer style="text-align:center;padding:16px;font-size:14px"><a href="privacy.html">Privacy Policy</a> · <a href="faq.html">FAQ</a> · <a href="refund.html">Refund Policy</a> · <a href="contact.html">Contact</a> · <a href="about.html">About</a> · <a href="https://avigyani.com/Humanizer/">Best Free Tools Online</a></footer></body></html>
